@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stone Paper Scissors</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--text:#111827;--btn:#e5e7eb;--muted:#6b7280;--win:#16a34a;--lose:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#111827;--card:#1f2937;--text:#f9fafb;--btn:#374151;--muted:#9ca3af;--win:#4ade80;--lose:#f87171}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center}
+.game{background:var(--card);padding:20px;border-radius:20px;width:min(360px,92vw);box-shadow:0 10px 30px rgba(0,0,0,.15);text-align:center}
+h1{margin:0 0 16px;font-size:24px}
+.choices{display:flex;gap:10px;justify-content:center;margin-bottom:16px}
+.choices button{flex:1;font-size:40px;padding:14px 0;border:0;border-radius:14px;background:var(--btn);cursor:pointer}
+.choices button:active{filter:brightness(.9)}
+.choices span{display:block;font-size:13px;color:var(--text);margin-top:4px}
+.versus{font-size:36px;min-height:48px;margin-bottom:8px}
+#msg{font-size:20px;font-weight:600;min-height:28px}
+.win{color:var(--win)}.lose{color:var(--lose)}
+.score{color:var(--muted);margin:14px 0}
+.reset{font:inherit;padding:8px 14px;border:0;border-radius:10px;background:var(--btn);color:var(--text);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="game">
+  <h1>Stone Paper Scissors</h1>
+  <div class="choices">
+    <button data-c="stone">🪨<span>Stone</span></button>
+    <button data-c="paper">📄<span>Paper</span></button>
+    <button data-c="scissors">✂️<span>Scissors</span></button>
+  </div>
+  <div class="versus" id="versus"></div>
+  <div id="msg">Make your move!</div>
+  <div class="score" id="score"></div>
+  <button class="reset" id="reset">Reset Score</button>
+</div>
+<script>
+const EMOJI = { stone: "🪨", paper: "📄", scissors: "✂️" };
+const BEATS = { stone: "scissors", paper: "stone", scissors: "paper" };
+const OPTIONS = Object.keys(EMOJI);
+let score = { you: 0, cpu: 0, draw: 0 };
+
+const $versus = document.getElementById("versus");
+const $msg = document.getElementById("msg");
+const $score = document.getElementById("score");
+
+function renderScore() {
+  $score.textContent = `You: ${score.you}   Computer: ${score.cpu}   Draws: ${score.draw}`;
+}
+
+function play(player) {
+  const cpu = OPTIONS[Math.floor(Math.random() * 3)];
+  $versus.textContent = `${EMOJI[player]}  vs  ${EMOJI[cpu]}`;
+
+  if (player === cpu) {
+    score.draw++;
+    $msg.textContent = "It's a draw!";
+    $msg.className = "";
+  } else if (BEATS[player] === cpu) {
+    score.you++;
+    $msg.textContent = "You win! 🎉";
+    $msg.className = "win";
+  } else {
+    score.cpu++;
+    $msg.textContent = "Computer wins!";
+    $msg.className = "lose";
+  }
+  renderScore();
+}
+
+document.querySelectorAll(".choices button").forEach(b =>
+  b.addEventListener("click", () => play(b.dataset.c))
+);
+
+document.getElementById("reset").addEventListener("click", () => {
+  score = { you: 0, cpu: 0, draw: 0 };
+  $versus.textContent = "";
+  $msg.textContent = "Make your move!";
+  $msg.className = "";
+  renderScore();
+});
+
+renderScore();
+</script>
+</body>
+</html>
